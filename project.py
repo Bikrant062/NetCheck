@@ -8,11 +8,9 @@ import subprocess
 def check_connection():
     try:
         start=time.perf_counter()
-
         with socket.create_connection(("1.1.1.1", 53),timeout=3):
             end = time.perf_counter()
             elapsed=(end-start)*1000
-
             return (f"Internet connection is available\n"f"Connection time: {elapsed:.2f} ms","green")
 
     except OSError:
@@ -32,45 +30,40 @@ def ping_test():
         if ping_result.returncode == 0:
             return ping_result.stdout, "green"
         else:
-            return ping_result.stdout or ping_result.stderr, "red"
+            return ping_result.stdout or ping_result.stderr,"red"
 
     except subprocess.TimeoutExpired:
-        return "Ping request timed out", "red"
+        return "Ping request timed out","red"
 
     except OSError:
-        return "Unable to execute ping command", "red"
+        return "Unable to execute ping command","red"
 
 
-# 3. DNS Lookup
+#DNS Lookup
 def dns_lookup(domain):
     try:
         domain = domain.strip()
-
         if not domain:
             return None
-
         return socket.gethostbyname(domain)
 
     except socket.gaierror:
         return None
 
 
-# 4. Local IP Information
+#Local IP Information
 def local_ip_info():
     try:
         hostname = socket.gethostname()
         ip_address = socket.gethostbyname(hostname)
 
-        return (
-            f"Hostname: {hostname}\nLocal IP: {ip_address}",
-            "green"
-        )
+        return(f"Hostname: {hostname}\nLocal IP: {ip_address}","green")
 
     except OSError:
-        return "Unable to retrieve local IP information", "red"
+        return "Unable to retrieve local IP information","red"
 
 
-# 5. Traceroute
+#Traceroute
 def traceroute():
     try:
         trace_result = subprocess.run(
@@ -92,14 +85,14 @@ def traceroute():
         return "Unable to execute traceroute", "red"
 
 
-# 6. Main GUI
+#Main GUI
 def main():
     window = tk.Tk()
 
     window.title("NetCheck")
     window.geometry("800x600")
 
-    # Heading
+    #Heading
     heading = tk.Label(
         window,
         text="NetCheck",
@@ -129,7 +122,7 @@ def main():
     )
     domain_entry.pack()
 
-    # Result display
+    # Result
     result = tk.Label(
         window,
         text="Choose a network diagnostic option",
@@ -140,7 +133,7 @@ def main():
     )
     result.pack(pady=10)
 
-    # Display helper
+    
     def display_result(output):
         message, color = output
         result.config(text=message, fg=color)
